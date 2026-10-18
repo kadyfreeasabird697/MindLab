@@ -1,0 +1,367 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MindLab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
+<style>
+/* Layout: full-screen vertical feed (scroll-snap), one scientific finding per screen; Understand = bottom sheet; last screen = feedback composer that produces a 小红书 comment */
+:root{
+  --bg:#E9ECF4; --surface:#FFFFFF; --ink:#151A2F; --muted:#5B6280; --line:#D3D8E6; --axis:#8A90AC;
+  --accent:#2B44E6; --accent-soft:#DDE2FF; --guess:#D98E04; --guess-soft:#FFF1CF;
+  --good:#1F8A5B; --warn:#B87200; --bad:#C8423A;
+  --f-display:"Noto Serif SC","Songti SC",Georgia,serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1324; --surface:#181D33; --ink:#E7EAF7; --muted:#9AA1C2; --line:#2A3150; --axis:#5D6589;
+  --accent:#8193FF; --accent-soft:#252C55; --guess:#F2BC4A; --guess-soft:#3A3018;
+  --good:#4CC28C; --warn:#E6A93A; --bad:#EE6E64; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F1324; --surface:#181D33; --ink:#E7EAF7; --muted:#9AA1C2; --line:#2A3150; --axis:#5D6589;
+  --accent:#8193FF; --accent-soft:#252C55; --guess:#F2BC4A; --guess-soft:#3A3018;
+  --good:#4CC28C; --warn:#E6A93A; --bad:#EE6E64; color-scheme:dark }
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);overflow:hidden;line-height:1.6}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;display:flex;justify-content:center}
+.card-in{width:100%;max-width:540px;height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:13px;
+  padding-block:22px 26px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--f-mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em;flex-wrap:wrap}
+.field{color:var(--accent);font-weight:600}
+.steps{display:flex;gap:4px}
+.steps span{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);letter-spacing:.05em}
+.steps span.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+h2{font-family:var(--f-display);font-weight:900;font-size:clamp(24px,6.4vw,31px);line-height:1.3;margin:0;text-wrap:balance}
+.hook{margin:0;color:var(--muted);font-size:14.5px;max-width:34em}
+
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:12px}
+.lab-label{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.q{font-weight:500;font-size:15px;margin:0}
+.big{font-family:var(--f-mono);font-weight:600;font-size:26px;line-height:1;font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
+.row{display:flex;align-items:center;gap:12px}
+.row input{flex:1;min-width:0}
+input[type=range]{accent-color:var(--guess);height:28px}
+.btn{font:inherit;font-weight:500;font-size:14.5px;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--ink);color:var(--surface);align-self:flex-start}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.dots button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{font:inherit;font-size:14px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;line-height:1.4}
+.opt.picked{border-color:var(--guess);background:var(--guess-soft)}
+.opt.right{border-color:var(--good)}
+.opt[disabled]{cursor:default}
+.result{display:flex;flex-direction:column;gap:8px}
+.result p{margin:0;font-size:14px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--f-body);fill:var(--ink);font-size:11px}
+.chart .m{fill:var(--muted)}
+.chart .tick{font-family:var(--f-mono);fill:var(--muted);font-size:9.5px}
+.chart .num{font-family:var(--f-mono);font-size:11px}
+.chart .grid{stroke:var(--line)}
+.dotgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:300px}
+.dotgrid i{aspect-ratio:1;border-radius:50%;background:var(--accent-soft);transition:background .3s}
+.dotgrid i.miss{background:var(--accent)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.verdict{font-weight:700}
+.verdict.y{color:var(--good)}.verdict.n{color:var(--bad)}
+.cta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cta .hint{font-size:12.5px;color:var(--muted)}
+.reveal{background:var(--accent);color:#fff;align-self:center}
+
+.intro .card-in{justify-content:center;gap:22px}
+.brand{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.2em;color:var(--accent)}
+.intro h1{font-family:var(--f-display);font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1.05;margin:0}
+.intro h1 em{font-style:normal;color:var(--accent)}
+.intro .sub{font-size:15.5px;margin:0;max-width:26em}
+.trio{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.trio li{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.trio b{font-family:var(--f-mono);font-weight:600;font-size:11.5px;letter-spacing:.08em;color:var(--accent)}
+.fields{display:flex;flex-wrap:wrap;gap:6px}
+.fields span{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--ink)}
+.down{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.down span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+/* feedback */
+.fb h3{font-family:var(--f-display);font-size:clamp(24px,6.4vw,30px);margin:0;line-height:1.3;text-wrap:balance}
+.score{display:flex;align-items:baseline;gap:10px}
+.score b{font-family:var(--f-mono);font-size:40px;line-height:1;color:var(--accent)}
+.score span{font-size:13.5px;color:var(--muted)}
+.fq{display:flex;flex-direction:column;gap:8px}
+.fq>label,.fq>p{font-weight:500;font-size:14px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);resize:vertical;min-height:64px;width:100%;box-sizing:border-box}
+.out{background:var(--surface);border:1px dashed var(--accent);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.out textarea{border:0;padding:0;min-height:80px;font-size:13.5px;background:transparent}
+.out .row{justify-content:space-between;flex-wrap:wrap}
+.toast{font-size:12.5px;color:var(--good);font-weight:500}
+
+.sheet{position:absolute;inset:auto 0 0 0;max-height:88%;overflow-y:auto;background:var(--surface);border-top:1px solid var(--line);
+  border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(10,14,40,.18);animation:up .32s cubic-bezier(.2,.8,.2,1);z-index:5}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet-in{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:16px;
+  padding-block:18px calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet h3{font-family:var(--f-display);font-size:21px;margin:0;text-wrap:balance}
+.sheet h4{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--muted);margin:0 0 4px;font-weight:600}
+.sheet p{margin:0;font-size:14.5px}
+.sheet ul{margin:0;padding-left:1.2em;font-size:14.5px;display:grid;gap:4px}
+.meter{display:flex;gap:4px;margin:4px 0 6px}
+.meter i{flex:1;height:8px;border-radius:2px;background:var(--line)}
+.paper{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.paper p{font-size:13.5px;margin-bottom:6px}
+.paper a{color:var(--accent);font-weight:500;word-break:break-all}
+.x{font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer}
+.dots{position:fixed;right:calc(6px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:4}
+.dots button{width:7px;height:7px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.dots button.on{background:var(--accent);height:18px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="feed" id="feed"></div>
+<nav class="dots" id="dots" aria-label="卡片导航"></nav>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const LEVEL={5:['非常可靠','var(--good)'],4:['比较可靠','var(--good)'],3:['有争议','var(--warn)'],2:['大部分未能重复','var(--bad)'],1:['未能重复','var(--bad)']};
+const hits={};
+let uid=0;
+
+/* bars on a number line */
+function hbars({rows,max=100,ref,guess,unit='%'}){
+  const W=330,L=104,R=296,rh=34,top=ref?24:8,H=top+rows.length*rh+(guess?34:8);
+  const x=v=>L+(v/max)*(R-L);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+  rows.forEach((r,i)=>{const y=top+i*rh,w=Math.max(x(r.v)-L,2);
+    s+=`<text x="0" y="${y+14}">${r.label}</text>`;
+    if(r.sub)s+=`<text class="m" x="0" y="${y+27}" style="font-size:9.5px">${r.sub}</text>`;
+    s+=`<rect x="${L}" y="${y+4}" width="${w}" height="15" rx="3" fill="${r.c||'var(--accent)'}"/>`;
+    s+=`<text class="num" x="${x(r.v)+5}" y="${y+16}">${r.v}${unit}</text>`;});
+  if(ref)s+=`<line x1="${x(ref.v)}" x2="${x(ref.v)}" y1="14" y2="${top+rows.length*rh}" stroke="var(--ink)" stroke-dasharray="3 3"/><text class="m" x="${x(ref.v)}" y="10" text-anchor="middle" style="font-size:10px">${ref.label}</text>`;
+  if(guess){const gy=top+rows.length*rh+16,gx=x(Math.min(guess.v,max));
+    s+=`<line x1="${L}" x2="${R}" y1="${gy}" y2="${gy}" stroke="var(--line)"/><circle cx="${gx}" cy="${gy}" r="7" fill="var(--guess)"/>
+    <text x="0" y="${gy+4}">${guess.label}</text><text class="num" x="${gx>R-40?gx-11:gx+11}" y="${gy+4}" ${gx>R-40?'text-anchor="end"':''}>${guess.v}${unit}</text>`;}
+  return s+'</svg>';
+}
+/* xy frame with grid */
+function frame({W=330,H=220,ml=44,mr=14,mt=12,mb=34,xd,yd,xt,yt,xf=String,yf=String,xl=''}){
+  const pw=W-ml-mr,ph=H-mt-mb,sx=v=>ml+(v-xd[0])/(xd[1]-xd[0])*pw,sy=v=>mt+ph-(v-yd[0])/(yd[1]-yd[0])*ph;
+  let s='';
+  yt.forEach(v=>s+=`<line class="grid" x1="${ml}" x2="${W-mr}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tick" x="${ml-6}" y="${sy(v)+3}" text-anchor="end">${yf(v)}</text>`);
+  xt.forEach(v=>s+=`<text class="tick" x="${sx(v)}" y="${mt+ph+14}" text-anchor="middle">${xf(v)}</text>`);
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" stroke="var(--axis)"/>`;
+  if(xl)s+=`<text class="m" x="${ml+pw/2}" y="${H-4}" text-anchor="middle" style="font-size:10px">${xl}</text>`;
+  return {W,H,ml,mr,mt,ph,pw,sx,sy,s};
+}
+const wrap=(F,inner)=>`<svg class="chart" viewBox="0 0 ${F.W} ${F.H}" role="img">${F.s}${inner}</svg>`;
+const verdict=(ok,txt)=>`<p><span class="verdict ${ok?'y':'n'}">${ok?'猜得很准！':'和直觉不一样。'}</span>${txt}</p>`;
+
+/* slider-prediction scaffold */
+function slider(el,{label,min,max,step=1,val,fmt,btn='锁定预测'},onSubmit){
+  el.innerHTML=`<div class="lab-label">Interact · 预测</div><p class="q">${label}</p>
+    <div class="row"><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="你的预测"><span class="big">${fmt(val)}</span></div>
+    <button class="btn">${btn}</button><div class="result" hidden></div>`;
+  const r=$('input',el),out=$('.big',el);r.oninput=()=>out.textContent=fmt(+r.value);
+  $('.btn',el).onclick=e=>{e.target.disabled=true;r.disabled=true;const res=$('.result',el);res.hidden=false;onSubmit(+r.value,res);};
+}
+function choice(el,{label,opts,correct},onPick){
+  el.innerHTML=`<div class="lab-label">Interact · 选择</div><p class="q">${label}</p>
+    <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div class="result" hidden></div>`;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.i;
+    el.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===correct)x.classList.add('right')});b.classList.add('picked');
+    const res=$('.result',el);res.hidden=false;onPick(k,res);});
+}
+
+const P=n=>{let q=1;for(let k=0;k<n;k++)q*=(365-k)/365;return 1-q};
+const CO2=[[1960,316.9],[1970,325.7],[1980,338.9],[1990,354.4],[2000,369.7],[2010,389.9],[2020,414.2],[2023,419.3]];
+
+const STUDIES=[
+ {id:'gorilla',name:'看不见的大猩猩',field:'心理学',year:'1999',
+  q:'一只大猩猩从你眼前走过，你会看不见它吗？',
+  hook:'被试看一段篮球传球视频，任务是数白衣队传了几次球。视频中途，一个穿大猩猩服装的人走进画面，捶胸，再走出去。',
+  lab(el,done){slider(el,{label:'你觉得有多少比例的人完全没注意到大猩猩？',min:0,max:100,val:10,fmt:v=>v+'%'},(g,res)=>{
+    const ok=Math.abs(g-50)<=15;
+    res.innerHTML=`<div class="dotgrid">${'<i></i>'.repeat(20)}</div>
+      <div class="legend"><span><b style="background:var(--accent)"></b>没看到</span><span><b style="background:var(--accent-soft)"></b>看到了</span></div>
+      ${verdict(ok,`实际上<strong>大约一半</strong>的人没看到，你猜的是 ${g}%。`)}`;
+    [...res.querySelectorAll('i')].slice(0,10).forEach((d,i)=>setTimeout(()=>d.classList.add('miss'),i*70));done(ok);});},
+  title:'非注意盲视：专注于一件事，会对另一件事视而不见',
+  find:'约一半专心数传球的被试没有注意到大猩猩。注意力不是摄像机，我们只“看见”自己正在注意的东西。这也是开车看手机危险的原因之一。',
+  lims:['比例随条件明显变化：任务越难，没看到的人越多','这个视频太出名，今天的观众多半已经知道“会有大猩猩”','实验室里的计数任务和开车、看病历等真实场景不完全相同'],
+  level:4,levelNote:'非注意盲视在多种实验中被反复重复，但“一半”只是这个实验条件下的数字。',
+  cite:'Simons, D. J., & Chabris, C. F. (1999). Gorillas in our midst. Perception, 28(9), 1059–1074.',url:'https://doi.org/10.1068/p281059'},
+
+ {id:'biomass',name:'地球上的哺乳动物',field:'生态学',year:'2018',
+  q:'地球上所有哺乳动物加起来称一称，野生的占多少？',
+  hook:'把地球上所有的人、猪牛羊等牲畜、以及大象、老虎、鲸鱼、老鼠等全部野生哺乳动物放上同一杆秤，按重量（碳含量）算。',
+  lab(el,done){slider(el,{label:'野生哺乳动物占全部哺乳动物重量的百分比是？',min:0,max:100,val:40,fmt:v=>v+'%'},(g,res)=>{
+    const ok=Math.abs(g-4)<=6;
+    res.innerHTML=hbars({rows:[{label:'牲畜',sub:'牛、猪、羊等',v:60},{label:'人类',v:36},{label:'野生哺乳动物',sub:'所有野生物种',v:4,c:'var(--good)'}],guess:{v:g,label:'你的预测'}})
+      +verdict(ok,'野生哺乳动物只占 <strong>4%</strong>。鸟类也一样：家禽占全部鸟类重量的 70%。');done(ok);});},
+  title:'生物量分布：人类和牲畜占了哺乳动物重量的 96%',
+  find:'研究者综合数百项研究估算了地球上各类生物的总重量。按碳含量计，哺乳动物中牲畜约占 60%、人类约 36%，野生哺乳动物只有约 4%。家禽占鸟类总重量的约 70%。',
+  lims:['这是估算，不是普查，许多类群的不确定性很大（可能差好几倍）','按重量算会放大大型动物（如牛）的分量，不代表物种数量','数据代表 2010 年代的状况'],
+  level:4,levelNote:'方法和数据公开，主要结论（野生哺乳动物占比极小）在误差范围内依然成立。',
+  cite:'Bar-On, Y. M., Phillips, R., & Milo, R. (2018). The biomass distribution on Earth. PNAS, 115(25), 6506–6511.',url:'https://doi.org/10.1073/pnas.1711842115'},
+
+ {id:'birthday',name:'生日悖论',field:'数学',year:'概率论',
+  q:'一个房间里要有多少人，才有一半机会出现两人同一天生日？',
+  hook:'一年有 365 天。很多人的第一反应是“差不多要 183 人吧”。',
+  lab(el,done){slider(el,{label:'至少需要多少人？',min:2,max:200,val:100,fmt:v=>v+' 人'},(g,res)=>{
+    const ok=Math.abs(g-23)<=5;
+    const F=frame({xd:[0,80],yd:[0,1],xt:[0,10,20,30,40,50,60,70,80],yt:[0,.25,.5,.75,1],yf:v=>Math.round(v*100)+'%',xl:'房间里的人数'});
+    let d='';for(let n=1;n<=80;n++)d+=(n>1?'L':'M')+F.sx(n).toFixed(1)+' '+F.sy(P(n)).toFixed(1);
+    const gx=Math.min(g,80);
+    const inner=`<line x1="${F.ml}" x2="${F.W-F.mr}" y1="${F.sy(.5)}" y2="${F.sy(.5)}" stroke="var(--axis)" stroke-dasharray="3 3"/>
+      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+      <line x1="${F.sx(23)}" x2="${F.sx(23)}" y1="${F.sy(0)}" y2="${F.sy(P(23))}" stroke="var(--accent)" stroke-dasharray="2 3"/>
+      <circle cx="${F.sx(23)}" cy="${F.sy(P(23))}" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+      <text class="num" x="${F.sx(23)+8}" y="${F.sy(P(23))+14}">23 人 → 50.7%</text>
+      <circle cx="${F.sx(gx)}" cy="${F.sy(P(gx))}" r="6" fill="var(--guess)" stroke="var(--surface)" stroke-width="2"/>
+      <text class="num" x="${F.sx(gx)-8}" y="${F.sy(P(gx))-9}" text-anchor="end">你：${g} 人${g>80?'（超出图表）':''}</text>`;
+    res.innerHTML=wrap(F,inner)+verdict(ok,`只要 <strong>23 人</strong>。70 人时概率已超过 99.9%。直觉错在只想到“和我同一天”，其实 23 人之间有 253 对组合。`);done(ok);});},
+  title:'生日悖论：人类直觉很不擅长计算“组合”',
+  find:'23 人中至少两人同一天生日的概率是 50.7%。关键在于比较的是任意两人，而 23 人可以组成 253 对。这个原理也用于密码学中的“生日攻击”。',
+  lims:['计算假设生日在 365 天中均匀分布，现实中某些月份出生的人更多，这会让概率略微升高','忽略了 2 月 29 日'],
+  level:5,levelNote:'这是数学定理，可以严格证明，也可以在任何一个 30 人的班级里验证。',
+  cite:'经典概率问题，最早由 Richard von Mises 于 1939 年提出。可在任意概率论教材中查到推导。',url:'https://en.wikipedia.org/wiki/Birthday_problem'},
+
+ {id:'hand',name:'塞麦尔维斯与洗手',field:'医学史',year:'1847',
+  q:'1846 年的维也纳，为什么医生接生的产妇死亡率是助产士的 4 倍？',
+  hook:'维也纳总医院有两个产科病房：一个由医生和医学生负责，一个由助产士负责。产妇被随机按日期分到两边，结果天差地别。',
+  lab(el,done){choice(el,{label:'你觉得原因是什么？',opts:['医生病房通风更差','医生刚做完尸体解剖就来接生','医生病房的产妇更穷','医生态度粗鲁，产妇压力大'],correct:1},(k,res)=>{
+    const ok=k===1;
+    res.innerHTML=hbars({rows:[{label:'医生病房 1846',v:11.4},{label:'助产士病房 1846',v:2.8,c:'var(--muted)'},{label:'医生病房 1848',sub:'强制洗手后',v:1.3,c:'var(--good)'}],max:14})
+      +verdict(ok,'医生常常从解剖室直接走进产房。1847 年，塞麦尔维斯要求医生用含氯溶液洗手，第二年死亡率降到 <strong>1.3%</strong>。');done(ok);});},
+  title:'洗手：一个救命的发现，当年却被同行拒绝',
+  find:'塞麦尔维斯发现，医生病房的产褥热死亡率远高于助产士病房，并推断是医生把尸体上的“某种物质”带给了产妇。推行氯水洗手后，医生病房死亡率从 1846 年的 11.4% 降到 1848 年的 1.3%。',
+  lims:['这是历史观察数据，不是随机对照试验，同期也可能有其他变化','塞麦尔维斯当时无法解释机制（细菌理论还要再等约 20 年），这是他被同行拒绝的原因之一','他的数据和结论直到去世后才被广泛接受'],
+  level:5,levelNote:'单看 1847 年的数据只是一个历史案例；后来的细菌学和大量临床研究证实了手卫生的作用。',
+  cite:'Semmelweis, I. (1861). Die Ätiologie, der Begriff und die Prophylaxis des Kindbettfiebers.',url:'https://en.wikipedia.org/wiki/Ignaz_Semmelweis'},
+
+ {id:'co2',name:'大气二氧化碳',field:'气候科学',year:'1958 至今',
+  q:'工业革命前，空气中 CO₂ 约 280 ppm。现在是多少？',
+  hook:'1958 年起，科学家 Charles Keeling 在夏威夷冒纳罗亚火山上连续测量空气中的二氧化碳，这条记录从未中断。ppm 是百万分之一。',
+  lab(el,done){slider(el,{label:'2023 年的年平均浓度是多少 ppm？',min:280,max:600,step:5,val:330,fmt:v=>v},(g,res)=>{
+    const ok=Math.abs(g-419)<=15;
+    const top=Math.max(440,Math.ceil((g+20)/40)*40);
+    const yt=[];for(let v=280;v<=top;v+=40)yt.push(v);
+    const F=frame({xd:[1955,2025],yd:[270,top],xt:[1960,1980,2000,2020],yt,xl:'年份（冒纳罗亚观测站年平均）'});
+    let d=CO2.map((p,i)=>(i?'L':'M')+F.sx(p[0]).toFixed(1)+' '+F.sy(p[1]).toFixed(1)).join('');
+    const inner=`<line x1="${F.ml}" x2="${F.W-F.mr}" y1="${F.sy(280)}" y2="${F.sy(280)}" stroke="var(--axis)" stroke-dasharray="3 3"/>
+      <text class="m" x="${F.W-F.mr}" y="${F.sy(280)-5}" text-anchor="end" style="font-size:10px">工业革命前 ≈280</text>
+      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+      ${CO2.map(p=>`<circle cx="${F.sx(p[0])}" cy="${F.sy(p[1])}" r="3" fill="var(--accent)"/>`).join('')}
+      <text class="num" x="${F.sx(2023)-6}" y="${F.sy(419.3)+16}" text-anchor="end">419</text>
+      <circle cx="${F.sx(2023)}" cy="${F.sy(g)}" r="6" fill="var(--guess)" stroke="var(--surface)" stroke-width="2"/>
+      <text class="num" x="${F.sx(2023)-10}" y="${F.sy(g)-8}" text-anchor="end">你：${g}</text>`;
+    res.innerHTML=wrap(F,inner)+verdict(ok,`2023 年平均约 <strong>419 ppm</strong>，比工业革命前高了约 50%，而且增速还在加快。`);done(ok);});},
+  title:'Keeling 曲线：人类亲手画出的一条上升线',
+  find:'从 1958 年开始的连续观测显示，大气 CO₂ 从约 315 ppm 升到 2023 年的约 419 ppm。冰芯记录表明，过去 80 万年里自然波动大约在 180–300 ppm 之间，现在的水平远超这个范围。',
+  lims:['冒纳罗亚是单一站点，但全球其他观测站的趋势一致','图中只画了每十年一个年平均值，真实曲线每年还有季节性起伏','CO₂ 浓度本身是测量事实，它对气温影响有多大属于另一类研究'],
+  level:5,levelNote:'多国、多站点、几十年连续测量，是地球科学中最可靠的数据集之一。',
+  cite:'NOAA Global Monitoring Laboratory, Trends in Atmospheric Carbon Dioxide (Mauna Loa annual means).',url:'https://gml.noaa.gov/ccgg/trends/'},
+
+ {id:'replic',name:'科学的可重复性',field:'元科学',year:'2015',
+  q:'顶级期刊上的研究结论，有多少能被别人重复出来？',
+  hook:'270 位研究者重新做了 2008 年三本顶级心理学期刊上的 100 项研究，尽量还原原始方法。这张卡告诉你：读论文时为什么要看“可靠度”。',
+  lab(el,done){slider(el,{label:'原研究 97% 结果显著。重复后，还有多少比例显著？',min:0,max:100,val:70,fmt:v=>v+'%'},(g,res)=>{
+    const ok=Math.abs(g-36)<=15;
+    res.innerHTML=hbars({rows:[{label:'原研究',sub:'p < .05 的比例',v:97,c:'var(--muted)'},{label:'重复研究',sub:'p < .05 的比例',v:36}],guess:{v:g,label:'你的预测'}})
+      +verdict(ok,'只有 <strong>36%</strong> 重复成功，平均效应量也几乎减半。');done(ok);});},
+  title:'可重复性危机：单篇论文不等于真相',
+  find:'Open Science Collaboration 重复了 100 项心理学研究：原研究 97% 显著，重复后只有 36% 显著。这推动了预注册、公开数据等改革，也是 MindLab 给每张卡标“可靠度”的原因。',
+  lims:['“没被重复”不等于原结论错误，可能是样本、情境或方法细节不同','每项研究只重复了一次','只覆盖心理学，其他学科的重复率可能不同'],
+  level:4,levelNote:'方法和数据完全公开；重复率“应该”多高，学界仍在讨论。',
+  cite:'Open Science Collaboration. (2015). Estimating the reproducibility of psychological science. Science, 349(6251), aac4716.',url:'https://doi.org/10.1126/science.aac4716'}
+];
+
+const feed=$('#feed'),dots=$('#dots');
+function intro(){const s=document.createElement('section');s.className='card intro';
+  s.innerHTML=`<div class="card-in"><div class="brand">MINDLAB · 内测版</div>
+    <h1>Scroll less.<br><em>Discover more.</em></h1>
+    <p class="sub">把一篇要读 20 分钟的科学研究，变成 60–90 秒就能亲手探索的小实验。每张卡都告诉你：这个结论有多可靠。</p>
+    <div class="fields">${STUDIES.map(s=>`<span>${s.field}</span>`).join('')}</div>
+    <ul class="trio"><li><b>01 SWIPE</b><span>上下滑动，发现一个反直觉的问题</span></li>
+      <li><b>02 INTERACT</b><span>先凭直觉预测，再看真实数据</span></li>
+      <li><b>03 UNDERSTAND</b><span>看结论、局限和原文，判断它有多可靠</span></li></ul>
+    <div class="down"><span>↓</span>向上滑动开始 · 共 ${STUDIES.length} 张 · 最后一页请留下你的建议</div></div>`;return s;}
+
+function card(st,i){const s=document.createElement('section');s.className='card';
+  s.innerHTML=`<div class="card-in"><div class="meta"><span><span class="field">${st.field}</span> · ${st.year} · ${i+1}/${STUDIES.length}</span>
+      <span class="steps"><span class="on">SWIPE</span><span data-s="i">INTERACT</span><span data-s="u">UNDERSTAND</span></span></div>
+    <h2>${st.q}</h2><p class="hook">${st.hook}</p><div class="lab"></div>
+    <div class="cta"><span class="hint">完成预测后解锁结论</span><button class="btn reveal" disabled>看研究发现</button></div></div>`;
+  const rv=$('.reveal',s);
+  st.lab($('.lab',s),ok=>{$('[data-s=i]',s).classList.add('on');rv.disabled=false;$('.hint',s).textContent='结论、局限与原文';hits[st.id]=ok;updateScore();});
+  rv.onclick=()=>openSheet(s,st);return s;}
+
+function openSheet(s,st){$('[data-s=u]',s).classList.add('on');let sh=$('.sheet',s);
+  if(!sh){const [lab,col]=LEVEL[st.level];sh=document.createElement('div');sh.className='sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','研究发现');
+    sh.innerHTML=`<div class="sheet-in"><div class="sheet-head"><span class="lab-label">Understand</span><button class="x">收起</button></div>
+      <h3>${st.title}</h3><div><h4>研究发现</h4><p>${st.find}</p></div>
+      <div><h4>局限性</h4><ul>${st.lims.map(l=>`<li>${l}</li>`).join('')}</ul></div>
+      <div><h4>这个结论有多可靠</h4><div class="meter">${[1,2,3,4,5].map(n=>`<i style="${n<=st.level?`background:${col}`:''}"></i>`).join('')}</div>
+        <p><strong style="color:${col}">${lab}</strong> · ${st.levelNote}</p></div>
+      <div class="paper"><h4>原始来源</h4><p>${st.cite}</p><a href="${st.url}" target="_blank" rel="noopener">${st.url.replace('https://','')}</a></div></div>`;
+    $('.x',sh).onclick=()=>sh.hidden=true;s.appendChild(sh);}
+  sh.hidden=false;$('.x',sh).focus();}
+
+/* ---------- feedback screen ---------- */
+const WANT=['宇宙天文','人体与医学','营养与健康','进化与生物','心理学','经济与社会','AI 与计算机','物理与化学','历史与考古','地球与气候'];
+const fb={want:new Set(),fav:null,len:null};
+function chips(id,items,multi){return `<div class="chips" id="${id}" role="group">${items.map(t=>`<button class="chip" aria-pressed="false" data-v="${t}">${t}</button>`).join('')}</div>`}
+function feedback(){const s=document.createElement('section');s.className='card fb';
+  s.innerHTML=`<div class="card-in">
+    <div class="brand">帮 MindLab 变得更好</div>
+    <div class="score"><b id="sc">0/${STUDIES.length}</b><span id="scl">你的直觉命中数</span></div>
+    <h3>下一批卡片，由你来决定</h3>
+    <div class="fq"><p>1. 你最想看哪些领域？（可多选）</p>${chips('q-want',WANT,true)}</div>
+    <div class="fq"><p>2. 哪张卡最有意思？</p>${chips('q-fav',STUDIES.map(s=>s.name),false)}</div>
+    <div class="fq"><p>3. 每张卡的长度</p>${chips('q-len',['太短','刚好','太长'],false)}</div>
+    <div class="fq"><label for="q-free">4. 你想看到的具体问题或论文、改进建议</label>
+      <textarea id="q-free" placeholder="比如：为什么熬夜第二天会特别想吃甜的？"></textarea></div>
+    <div class="out"><div class="lab-label">你的评论（自动生成）</div><textarea id="q-out" readonly aria-label="生成的评论"></textarea>
+      <div class="row"><button class="btn" id="copy">复制评论</button><span class="toast" id="toast" aria-live="polite"></span></div></div>
+    <p class="hook">复制后回到小红书，粘贴到这篇笔记的评论区。点赞最多的建议会优先做成新卡片。</p>
+    <button class="btn ghost" id="again">回到第一张卡</button></div>`;
+  const pick=(id,multi,key)=>s.querySelectorAll(`#${id} .chip`).forEach(b=>b.onclick=()=>{
+    if(multi){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);on?fb.want.add(b.dataset.v):fb.want.delete(b.dataset.v);}
+    else{s.querySelectorAll(`#${id} .chip`).forEach(x=>x.setAttribute('aria-pressed',x===b));fb[key]=b.dataset.v;}
+    compose();});
+  pick('q-want',true);pick('q-fav',false,'fav');pick('q-len',false,'len');
+  $('#q-free',s).oninput=compose;
+  $('#copy',s).onclick=async()=>{const ta=$('#q-out',s),t=$('#toast',s);
+    try{await navigator.clipboard.writeText(ta.value);t.textContent='已复制，去评论区粘贴吧';}
+    catch(e){ta.removeAttribute('readonly');ta.focus();ta.select();t.textContent='已选中文字，请长按或用 Ctrl+C 复制';}};
+  $('#again',s).onclick=()=>feed.children[1].scrollIntoView({behavior:'smooth'});
+  return s;}
+function hitCount(){return Object.values(hits).filter(Boolean).length}
+function updateScore(){const n=Object.keys(hits).length;$('#sc').textContent=`${hitCount()}/${STUDIES.length}`;
+  $('#scl').textContent=n<STUDIES.length?`你的直觉命中数（已完成 ${n} 张）`:'你的直觉命中数';compose();}
+function compose(){const free=$('#q-free').value.trim();
+  const lines=['#MindLab内测',
+    `直觉命中：${hitCount()}/${STUDIES.length}`,
+    fb.want.size?`想看：${[...fb.want].join('、')}`:'',
+    fb.fav?`最有意思：${fb.fav}`:'',
+    fb.len?`卡片长度：${fb.len}`:'',
+    free?`建议：${free}`:''].filter(Boolean);
+  $('#q-out').value=lines.join('\n');}
+
+const secs=[intro(),...STUDIES.map(card),feedback()];
+secs.forEach((s,i)=>{feed.appendChild(s);const b=document.createElement('button');b.setAttribute('aria-label',`第 ${i+1} 屏`);b.onclick=()=>s.scrollIntoView({behavior:'smooth'});dots.appendChild(b);});
+compose();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const k=secs.indexOf(e.target);[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===k));}}),{root:feed,threshold:.6});
+secs.forEach(s=>io.observe(s));dots.children[0].classList.add('on');
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=[...dots.children].findIndex(d=>d.classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();secs[Math.min(k+1,secs.length-1)].scrollIntoView({behavior:'smooth'});}
+  if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();secs[Math.max(k-1,0)].scrollIntoView({behavior:'smooth'});}});
+</script>
+
+</body></html>
