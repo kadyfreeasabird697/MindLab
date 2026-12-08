@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MindLab · 项目里的工作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
+<style>
+:root{
+  --bg:#E9ECF4; --surface:#FFFFFF; --ink:#151A2F; --muted:#5B6280; --line:#D3D8E6;
+  --accent:#2B44E6; --accent-soft:#DDE2FF; --good:#1F8A5B;
+  --f-display:"Noto Serif SC","Songti SC",Georgia,serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1324; --surface:#181D33; --ink:#E7EAF7; --muted:#9AA1C2; --line:#2A3150;
+  --accent:#8193FF; --accent-soft:#252C55; --good:#4CC28C; color-scheme:dark }}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.6}
+body{min-height:100%}
+a{color:var(--accent);font-weight:500}
+a:focus-visible,.open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{width:min(980px,calc(100% - 40px));margin:0 auto;padding:28px 0 64px}
+.brand{font-family:var(--f-mono);font-size:12px;letter-spacing:.18em;color:var(--accent);margin:0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(36px,6vw,56px);line-height:1.08;margin:10px 0 12px}
+.lead{margin:0;max-width:38em;font-size:16.5px}
+.stats{display:flex;gap:22px;margin:22px 0 8px;padding:0;list-style:none}
+.stats li{min-width:88px}
+.stats b{display:block;font-family:var(--f-mono);font-size:28px;line-height:1;font-weight:600}
+.stats span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:22px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px}
+.kicker{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--accent);margin:0 0 12px}
+.person{display:flex;gap:14px;align-items:center}
+.person img{width:64px;height:64px;border-radius:50%;background:var(--accent-soft)}
+.person h2{font-family:var(--f-display);font-size:26px;margin:0;line-height:1.2}
+.person p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.open{display:inline-block;margin:16px 0 12px;background:var(--ink);color:var(--surface);text-decoration:none;border-radius:10px;padding:11px 16px;font-weight:500}
+.note{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.commit{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.commit time{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.commit strong{display:block;font-weight:500}
+.commit a{font-family:var(--f-mono);font-size:12.5px}
+.work{margin-top:28px}
+.work h2{font-family:var(--f-display);font-size:28px;margin:0 0 6px}
+.cards{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.cards li{display:grid;grid-template-columns:168px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.cards li{grid-template-columns:1fr;gap:4px}}
+.field{font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--accent);font-weight:600;white-space:nowrap}
+.cards h3{font-size:16.5px;font-weight:500;margin:0}
+.cards p{margin:4px 0 0;color:var(--muted);font-size:14px}
+footer{margin-top:22px;font-size:12.5px;color:var(--muted);max-width:46em}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="brand">MINDLAB · 本机</p>
+  <h1>项目里的工作</h1>
+  <p class="lead">main 上的两次提交，以及里面的六张实验卡，都由 Xiayi 完成。GitHub 协作者名单里也是这一个账号。</p>
+  <ul class="stats">
+    <li><b>1</b><span>位贡献者</span></li>
+    <li><b>2</b><span>次提交</span></li>
+    <li><b>6</b><span>张实验卡</span></li>
+    <li><b>0</b><span>个 Pull Request</span></li>
+  </ul>
+
+  <div class="grid">
+    <section class="panel">
+      <p class="kicker">WHO</p>
+      <div class="person">
+        <img src="https://avatars.githubusercontent.com/u/260012440?v=4" width="64" height="64" alt="">
+        <div>
+          <h2>Xiayi</h2>
+          <p>kadyfreeasabird697 · 仓库管理员</p>
+        </div>
+      </div>
+      <a class="open" href="../">打开这六张实验卡</a>
+      <p class="note">实验页就是仓库里的成品：上下滑动，先预测，再看结论和可靠度。</p>
+    </section>
+
+    <section class="panel">
+      <p class="kicker">COMMITS · MAIN</p>
+      <article class="commit">
+        <time datetime="2026-10-18T18:01:45+08:00">10-18<br>18:01</time>
+        <div>
+          <strong>Rename MindLab test.html to index.html</strong>
+          <a href="https://github.com/kadyfreeasabird697/MindLab/commit/82c1f2f85a55a6bf1e9d5b983ebfff12d29df9f4">82c1f2f</a>
+        </div>
+      </article>
+      <article class="commit">
+        <time datetime="2026-10-18T18:01:00+08:00">10-18<br>18:01</time>
+        <div>
+          <strong>Add files via upload</strong>
+          <a href="https://github.com/kadyfreeasabird697/MindLab/commit/cd5b4a26e74ed72f95278a0535c573ba9ad9b96f">cd5b4a2</a>
+        </div>
+      </article>
+      <p class="note">时间是 Asia/Shanghai。两次提交相隔不到一分钟，作者都是 kadyfreeasabird697。</p>
+    </section>
+  </div>
+
+  <section class="work">
+    <h2>提交里的成品</h2>
+    <p class="lead">这些卡都写在 <a href="https://github.com/kadyfreeasabird697/MindLab/blob/main/index.html">index.html</a> 里。</p>
+    <ol class="cards">
+      <li>
+        <span class="field">心理学 · 1999</span>
+        <div>
+          <h3>看不见的大猩猩</h3>
+          <p>专心数传球的人里，大约一半没注意到走过画面的大猩猩。</p>
+        </div>
+      </li>
+      <li>
+        <span class="field">生态学 · 2018</span>
+        <div>
+          <h3>地球上的哺乳动物</h3>
+          <p>按重量算，野生哺乳动物只占全部哺乳动物的约 4%。</p>
+        </div>
+      </li>
+      <li>
+        <span class="field">数学</span>
+        <div>
+          <h3>生日悖论</h3>
+          <p>23 人的房间里，至少两人同一天生日的概率是 50.7%。</p>
+        </div>
+      </li>
+      <li>
+        <span class="field">医学史 · 1847</span>
+        <div>
+          <h3>塞麦尔维斯与洗手</h3>
+          <p>强制氯水洗手后，医生病房的产妇死亡率从 11.4% 降到 1.3%。</p>
+        </div>
+      </li>
+      <li>
+        <span class="field">气候科学 · 1958 至今</span>
+        <div>
+          <h3>大气二氧化碳</h3>
+          <p>冒纳罗亚的年平均浓度在 2023 年约为 419 ppm。</p>
+        </div>
+      </li>
+      <li>
+        <span class="field">元科学 · 2015</span>
+        <div>
+          <h3>科学的可重复性</h3>
+          <p>100 项心理学研究里，重复后仍显著的大约是 36%。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <footer>
+    快照取自 2026-12-08 13:00（Asia/Shanghai）的 GitHub main，仓库 kadyfreeasabird697/MindLab。同一环境里可见的云端会话也属于 Xiayi：2026-11-16 19:51 的一次会话只回答了一个文字谜语，2026-12-04 13:29 有过更新，两次都没有代码差异。
+  </footer>
+</main>
+</body>
+</html>
